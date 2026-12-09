@@ -1,0 +1,14 @@
+node_modules/
+client/node_modules/
+client/dist/
+dist-server/
+.local-pg/
+backups/
+uploads/
+.env
+*.db
+*.db-journal
+.DS_Store
+release/
+.claude/settings.local.json
+*.log

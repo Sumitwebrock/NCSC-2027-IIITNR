@@ -1,0 +1,44 @@
+# Production stack: Postgres + app. nginx (with HTTPS) runs on the host, see deploy/nginx.conf.
+# Secrets come from a .env file next to this file (never commit it). See .env.example.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ncsc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ncsc
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=512MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ncsc -d ncsc"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      TRUST_PROXY: 1
+      DATABASE_URL: postgresql://ncsc:${POSTGRES_PASSWORD}@db:5432/ncsc?connection_limit=20
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
+      CLIENT_URL: ${CLIENT_URL:?set CLIENT_URL in .env}
+      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-superadmin}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:5001:5001"   # only nginx on the host can reach it
+    volumes:
+      - backups:/app/backups
+      - uploads:/app/uploads
+
+volumes:
+  pgdata:
+  backups:
+  uploads:

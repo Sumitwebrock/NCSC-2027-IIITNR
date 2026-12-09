@@ -1,0 +1,394 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                  String    @id @default(uuid())
+  username            String    @unique
+  passwordHash        String
+  role                String    @default("STUDENT") // STUDENT, MENTOR, REG_DESK, JUDGE, HELPDESK, ADMIN, SUPER_ADMIN
+  status              String    @default("ACTIVE") // ACTIVE, DISABLED, RESET_REQUESTED
+  stateId             String?
+  state               State?    @relation(fields: [stateId], references: [id])
+  fullName            String
+  email               String?
+  phone               String?
+  mustChangePassword  Boolean   @default(false)
+  totpSecret          String?
+  totpEnabled         Boolean   @default(false)
+  lastLogin           DateTime?
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  // Relationships
+  studentProfile    Student?
+  mentorStates      State[]            @relation("StateMentor")
+  judgePanels       PanelJudge[]
+  assignedTickets   Ticket[]           @relation("TicketAssignee")
+  raisedTickets     Ticket[]           @relation("TicketCreator")
+  ticketEvents      TicketEvent[]
+  announcements     Announcement[]
+  evaluations       Evaluation[]
+  correctionsMade   Correction[]       @relation("CorrectionAuthor")
+  auditLogs         AuditLog[]
+  pushSubscriptions PushSubscription[]
+
+  @@index([role, status])
+}
+
+model RolePermission {
+  id            String   @id @default(uuid())
+  role          String // STUDENT, MENTOR, REG_DESK, JUDGE, HELPDESK, ADMIN, SUPER_ADMIN
+  permissionKey String
+  allowed       Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+
+  @@unique([role, permissionKey])
+}
+
+model State {
+  id           String    @id @default(uuid())
+  code         String    @unique // e.g. "CG", "OD", "MH", "DL"
+  name         String    @unique
+  mentorUserId String?
+  mentor       User?     @relation("StateMentor", fields: [mentorUserId], references: [id])
+  students     Student[]
+  users        User[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Student {
+  id                 String    @id @default(uuid())
+  participantId      String    @unique // Format: NCSC-CG-0142
+  userId             String?   @unique
+  user               User?     @relation(fields: [userId], references: [id])
+  fullName           String
+  dateOfBirth        DateTime
+  gender             String    @default("Not Specified")
+  school             String
+  studentClass       String // e.g. "Class 9"
+  stateId            String
+  state              State     @relation(fields: [stateId], references: [id])
+  guardianName       String
+  guardianPhone      String
+  foodPreference     String    @default("Veg") // "Veg", "Non-Veg", "Jain"
+  tshirtSize         String    @default("M") // "S", "M", "L", "XL", "XXL"
+  hostelBlock        String? // e.g. "Boys Hostel 1"
+  hostelRoom         String? // e.g. "Room 204"
+  accommodation      String? // Special requests
+  registrationStatus String    @default("PRE_REGISTERED") // PRE_REGISTERED, PENDING, REGISTERED
+  checkedInAt        DateTime?
+  checkedInBy        String? // Username of Reg Desk operator
+  idIssued           Boolean   @default(false)
+  qrToken            String    @unique @default(uuid())
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  project            Project?
+  eventRegistrations EventRegistration[]
+  tickets            Ticket[]
+  corrections        Correction[]
+
+  @@index([stateId, registrationStatus])
+  @@index([fullName, school])
+  @@index([checkedInAt])
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  studentId    String   @unique
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title        String
+  category     String // e.g. "Health & Nutrition", "Sustainable Agriculture", etc.
+  guideTeacher String
+  summary      String
+  problem      String   @default("")
+  approach     String   @default("")
+  method       String   @default("")
+  findings     String   @default("")
+  teamSize     Int      @default(1)
+  panelId      String?
+  panel        Panel?   @relation(fields: [panelId], references: [id])
+  slotTime     String? // e.g. "Day 2 · 10:30 AM"
+  room         String? // e.g. "Lab 3, Academic Block"
+  status       String   @default("Pending Evaluation")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  attachments ProjectAttachment[]
+  evaluations Evaluation[]
+  result      Result?
+
+  @@index([category, panelId])
+}
+
+model ProjectAttachment {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fileUrl   String
+  fileName  String
+  fileType  String // "Report", "Datasheet", "Model Photo"
+  createdAt DateTime @default(now())
+}
+
+model Panel {
+  id        String   @id @default(uuid())
+  name      String   @unique // e.g. "Panel A - Physical Sciences"
+  category  String
+  room      String // e.g. "Seminar Hall 1"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  judges   PanelJudge[]
+  projects Project[]
+}
+
+model PanelJudge {
+  id        String   @id @default(uuid())
+  panelId   String
+  panel     Panel    @relation(fields: [panelId], references: [id], onDelete: Cascade)
+  judgeId   String
+  judge     User     @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([panelId, judgeId])
+}
+
+model ScoringCriterion {
+  id        String   @id @default(uuid())
+  name      String
+  maxMarks  Int      @default(10)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Evaluation {
+  id          String    @id @default(uuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id])
+  judgeId     String
+  judge       User      @relation(fields: [judgeId], references: [id])
+  scoresJson  String // JSON string of scores per criterion: { "crit1": 9, "crit2": 8... }
+  totalScore  Float
+  remarks     String?
+  status      String    @default("DRAFT") // DRAFT, SUBMITTED, LOCKED, CORRECTION_REQUESTED
+  submittedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  corrections EvaluationCorrection[]
+
+  @@unique([projectId, judgeId])
+  @@index([judgeId])
+}
+
+model EvaluationCorrection {
+  id           String     @id @default(uuid())
+  evaluationId String
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id])
+  requestedBy  String // Judge username
+  reason       String
+  status       String     @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedBy   String? // Super Admin username
+  resolvedAt   DateTime?
+  createdAt    DateTime   @default(now())
+}
+
+model Result {
+  id          String    @id @default(uuid())
+  projectId   String    @unique
+  project     Project   @relation(fields: [projectId], references: [id])
+  finalScore  Float
+  rank        Int?
+  grade       String? // "A+", "A", "Special Mention"
+  approvedBy  String // Super Admin username
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Event {
+  id                 String   @id @default(uuid())
+  title              String
+  type               String   @default("WORKSHOP") // WORKSHOP, TALK, VISIT
+  description        String
+  resourcePerson     String
+  date               String // "2026-11-12"
+  startTime          String // "14:00"
+  endTime            String // "16:00"
+  venue              String
+  seats              Int
+  registrationCloses DateTime
+  openTo             String   @default("ALL")
+  allowWaitlist      Boolean  @default(true)
+  notifyOnPublish    Boolean  @default(true)
+  status             String   @default("DRAFT") // DRAFT, PUBLISHED, CANCELLED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id         String    @id @default(uuid())
+  eventId    String
+  event      Event     @relation(fields: [eventId], references: [id])
+  studentId  String
+  student    Student   @relation(fields: [studentId], references: [id])
+  status     String    @default("REGISTERED") // REGISTERED, WAITLISTED, CANCELLED, ATTENDED
+  qrToken    String    @unique @default(uuid())
+  attendedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([eventId, studentId])
+  @@index([studentId])
+}
+
+model ScheduleSession {
+  id        String   @id @default(uuid())
+  day       Int // 1, 2, 3
+  date      String // "2026-11-12"
+  startTime String // "09:00 AM"
+  endTime   String // "11:00 AM"
+  session   String // "Inauguration Ceremony"
+  venue     String // "Main Auditorium"
+  visibleTo String   @default("ALL") // "ALL", "STUDENT", "MENTOR", "JUDGE"
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String    @id @default(uuid())
+  title     String
+  message   String
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id])
+  audience  String    @default("ALL") // "ALL", "STUDENTS", "STATE:CG", etc.
+  publishAt DateTime  @default(now())
+  expiresAt DateTime?
+  status    String    @default("LIVE") // SCHEDULED, LIVE, EXPIRED
+  pinned    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  reads AnnouncementRead[]
+
+  @@index([audience, status])
+}
+
+model AnnouncementRead {
+  id             String       @id @default(uuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+}
+
+model Ticket {
+  id             String   @id // e.g. "TKT-0142"
+  category       String // "Registration", "Login & Account", "Accommodation", etc.
+  subject        String
+  description    String
+  priority       String   @default("P3_NORMAL") // P1_CRITICAL, P2_HIGH, P3_NORMAL, P4_LOW
+  status         String   @default("OPEN") // OPEN, ACKNOWLEDGED, IN_PROGRESS, RESOLVED, CLOSED
+  raisedById     String
+  raisedBy       User     @relation("TicketCreator", fields: [raisedById], references: [id])
+  studentId      String?
+  student        Student? @relation(fields: [studentId], references: [id])
+  assignedToTeam String   @default("General Helpdesk")
+  assigneeId     String?
+  assignee       User?    @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  escalatedTo    String? // "Admin", "Hostel Warden", etc.
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  events TicketEvent[]
+
+  @@index([status, priority])
+  @@index([raisedById])
+  @@index([assigneeId])
+  @@index([studentId])
+}
+
+model TicketEvent {
+  id          String   @id @default(uuid())
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  action      String // "CREATED", "ACKNOWLEDGED", "RESPONSE", "ESCALATED", "RESOLVED", "REOPENED"
+  message     String?
+  attachments String? // JSON array of file URLs
+  createdAt   DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model Correction {
+  id             String   @id @default(uuid())
+  studentId      String
+  student        Student  @relation(fields: [studentId], references: [id])
+  field          String // "fullName", "dateOfBirth", "foodPreference", etc.
+  currentValue   String
+  correctedValue String
+  reason         String
+  status         String   @default("PENDING") // PENDING, APPROVED, REJECTED, DONE
+  byUserId       String
+  byUser         User     @relation("CorrectionAuthor", fields: [byUserId], references: [id])
+  approvedBy     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  timestamp DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  role      String
+  action    String // "CHECK_IN", "SCORE_SUBMITTED", "PASSWORD_RESET", "USER_CREATED", etc.
+  record    String // "Student: NCSC-CG-0142", "Project: B-301", etc.
+  details   String // JSON string of change metadata and IP
+  ipAddress String?
+
+  @@index([timestamp])
+  @@index([userId])
+  @@index([action])
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// Web Push subscriptions (one per browser / installed phone app)
+model PushSubscription {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
