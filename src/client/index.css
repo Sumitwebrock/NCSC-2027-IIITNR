@@ -200,6 +200,25 @@
   0% { transform: scale(0.92); }
   100% { transform: scale(1); }
 }
+/* Welcome avatar: pop in, wave, blink */
+@keyframes avPop {
+  0% { opacity: 0; transform: scale(0.4) translateY(30px); }
+  60% { opacity: 1; transform: scale(1.08) translateY(-4px); }
+  100% { transform: none; }
+}
+@keyframes avWave {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 60% { transform: rotate(-18deg); }
+  40%, 80% { transform: rotate(12deg); }
+}
+@keyframes avBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.av-pop { animation: avPop .7s cubic-bezier(.2,.9,.3,1.3) both; }
+.av-wave { transform-box: view-box; transform-origin: 154px 196px; animation: avWave 1.4s .5s ease-in-out 2 both; }
+.av-blink { transform-box: view-box; transform-origin: 100px 98px; animation: avBlink 2.6s .9s infinite; }
+
 @keyframes overlayIn {
   from { opacity: 0; }
   to { opacity: 1; }
