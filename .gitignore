@@ -1,7 +1,7 @@
 node_modules/
-client/node_modules/
-client/dist/
-dist-server/
+.next/
+next-env.d.ts
+NCSC-2027-IIITNR/
 .local-pg/
 backups/
 uploads/

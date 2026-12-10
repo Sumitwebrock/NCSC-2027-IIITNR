@@ -10,8 +10,8 @@ OUT="release/ncsc-$(date +%Y%m%d-%H%M).tar.gz"
 # macOS tar: keep extended attributes out of the archive
 export COPYFILE_DISABLE=1
 tar -czf "$OUT" \
-  --exclude='./node_modules' --exclude='./client/node_modules' \
-  --exclude='./client/dist' --exclude='./dist-server' \
+  --exclude='./node_modules' \
+  --exclude='./.next' \
   --exclude='./.local-pg' --exclude='./backups' --exclude='./uploads' --exclude='./release' \
   --exclude='./.env' --exclude='*.db' --exclude='*.db-journal' --exclude='.DS_Store' \
   --exclude='./.vscode' --exclude='./.git' \

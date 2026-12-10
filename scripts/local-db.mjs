@@ -14,7 +14,7 @@ const pg = new EmbeddedPostgres({
   password: 'ncsc',
   port,
   persistent: true,
-  onLog: () => {},
+  onLog: () => {}
 });
 
 if (firstRun) await pg.initialise();
@@ -22,7 +22,10 @@ await pg.start();
 if (firstRun) await pg.createDatabase('ncsc');
 console.log(`🐘 Local Postgres ready: postgresql://ncsc:ncsc@localhost:${port}/ncsc`);
 
-const stop = async () => { await pg.stop(); process.exit(0); };
+const stop = async () => {
+  await pg.stop();
+  process.exit(0);
+};
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 setInterval(() => {}, 1 << 30);

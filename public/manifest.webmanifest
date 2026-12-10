@@ -1,0 +1,16 @@
+{
+  "name": "NCSC Digital Management Platform",
+  "short_name": "NCSC Portal",
+  "description": "National Child Science Congress - Hosted at IIIT Naya Raipur",
+  "theme_color": "#F5F5F2",
+  "background_color": "#F5F5F2",
+  "display": "standalone",
+  "orientation": "portrait",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
