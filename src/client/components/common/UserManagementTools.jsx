@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
-import { Download, FileSpreadsheet, KeyRound, Upload, UserPlus, X } from 'lucide-react';
+import { Download, FileSpreadsheet, GraduationCap, KeyRound, Upload, UserPlus, X } from 'lucide-react';
 
 const STAFF_ROLES = [
   { value: 'MENTOR', label: 'State Mentor' },
@@ -143,6 +143,152 @@ export const AddUserModal = ({ onClose, onCreated }) => {
             className="w-full py-2 rounded-xl bg-ncsc-sun text-ncsc-ink font-semibold disabled:opacity-60"
           >
             {busy ? 'Creating…' : 'Create account'}
+          </button>
+        </form>
+      )}
+    </Modal>
+  );
+};
+
+// ------------------------------------------------------------------ Add one student
+
+const EMPTY_STUDENT = {
+  fullName: '',
+  dateOfBirth: '',
+  gender: 'Male',
+  school: '',
+  studentClass: 'Class 8',
+  stateCode: '',
+  guardianName: '',
+  guardianPhone: '',
+  projectTitle: '',
+  projectCategory: '',
+  guideTeacher: ''
+};
+
+/** Pre-register a single student (same rules as the Excel import: duplicates are refused). */
+export const AddStudentModal = ({ onClose, onCreated }) => {
+  const { addToast } = useNotifications();
+  const [states, setStates] = useState([]);
+  const [form, setForm] = useState(EMPTY_STUDENT);
+  const [busy, setBusy] = useState(false);
+  const [created, setCreated] = useState(null);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  useEffect(() => {
+    api
+      .listStatesAndMentors()
+      .then((res) => {
+        const list = res.states || [];
+        setStates(list);
+        setForm((f) => (f.stateCode || !list.length ? f : { ...f, stateCode: list[0].code }));
+      })
+      .catch(() => {});
+  }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const row = Object.fromEntries(Object.entries(form).filter(([, v]) => v !== ''));
+      const res = await api.importStudents([row]);
+      if (res.created?.length) {
+        setCreated(res.created[0]);
+        onCreated();
+      } else {
+        addToast('error', 'Student not added', res.skipped?.[0]?.reason || 'Please check the details.');
+      }
+    } catch (err) {
+      addToast('error', 'Student not added', err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field = (label, key, props = {}) => (
+    <div>
+      <label className="block font-semibold text-slate-600 mb-1">{label}</label>
+      <input className={input} value={form[key]} onChange={set(key)} {...props} />
+    </div>
+  );
+
+  return (
+    <Modal title="Add a student" onClose={onClose} wide>
+      {created ? (
+        <div className="space-y-3 text-xs">
+          <div className="p-4 rounded-2xl bg-ncsc-paper border border-black/[0.06]">
+            <p className="text-slate-500">Student added</p>
+            <p className="mt-1 text-base font-semibold text-ncsc-ink">{created.fullName}</p>
+            <p className="mt-1 font-mono text-sm">{created.participantId}</p>
+          </div>
+          <p className="text-slate-500">
+            Status: pre-registered. The student gets the ID card and login slip at the registration desk.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => {
+                setCreated(null);
+                setForm({ ...EMPTY_STUDENT, stateCode: form.stateCode });
+              }}
+              className="py-2 rounded-xl border border-black/10 font-semibold"
+            >
+              Add another
+            </button>
+            <button onClick={onClose} className="py-2 rounded-xl bg-ncsc-sun text-ncsc-ink font-semibold">
+              Done
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-3 text-xs">
+          {field('Full name', 'fullName', { required: true, minLength: 2 })}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {field('Date of birth', 'dateOfBirth', { type: 'date', required: true })}
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Gender</label>
+              <select className={input + ' bg-white'} value={form.gender} onChange={set('gender')}>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Class</label>
+              <select className={input + ' bg-white'} value={form.studentClass} onChange={set('studentClass')}>
+                {['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {field('School', 'school', { required: true, minLength: 2 })}
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">State</label>
+              <select className={input + ' bg-white'} value={form.stateCode} onChange={set('stateCode')} required>
+                {states.map((s) => (
+                  <option key={s.id} value={s.code}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {field('Guardian name (optional)', 'guardianName')}
+            {field('Guardian phone', 'guardianPhone', { required: true, minLength: 6, inputMode: 'tel' })}
+          </div>
+          {field('Project title', 'projectTitle', { required: true, minLength: 2 })}
+          <div className="grid grid-cols-2 gap-2">
+            {field('Project category (optional)', 'projectCategory')}
+            {field('Guide teacher (optional)', 'guideTeacher')}
+          </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full py-2 rounded-xl bg-ncsc-sun text-ncsc-ink font-semibold disabled:opacity-60"
+          >
+            {busy ? 'Adding…' : 'Add student'}
           </button>
         </form>
       )}
@@ -337,6 +483,12 @@ export const UserManagementActions = ({ onChanged }) => {
         <UserPlus className="w-4 h-4" /> Add user
       </button>
       <button
+        onClick={() => setOpen('student')}
+        className="flex items-center gap-1.5 bg-ncsc-ink text-white font-semibold px-3 py-2 rounded-full text-xs"
+      >
+        <GraduationCap className="w-4 h-4" /> Add student
+      </button>
+      <button
         onClick={() => setOpen('staff')}
         className="flex items-center gap-1.5 border border-black/10 bg-white text-slate-700 font-semibold px-3 py-2 rounded-full text-xs"
       >
@@ -349,6 +501,7 @@ export const UserManagementActions = ({ onChanged }) => {
         <Upload className="w-4 h-4" /> Import students
       </button>
       {open === 'add' && <AddUserModal onClose={() => setOpen(null)} onCreated={onChanged} />}
+      {open === 'student' && <AddStudentModal onClose={() => setOpen(null)} onCreated={onChanged} />}
       {(open === 'staff' || open === 'students') && (
         <BulkImportModal mode={open} onClose={() => setOpen(null)} onDone={onChanged} />
       )}

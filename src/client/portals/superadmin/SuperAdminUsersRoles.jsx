@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { useNotifications } from '../../context/NotificationContext';
-import { Plus } from 'lucide-react';
+import { GraduationCap, Plus } from 'lucide-react';
+import { AddStudentModal } from '../../components/common/UserManagementTools';
 
 export const SuperAdminUsersRoles = () => {
   const [activeTab, setActiveTab] = useState('PERMS');
@@ -10,6 +11,7 @@ export const SuperAdminUsersRoles = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showCreateAdminModal, setShowCreateAdminModal] = useState(false);
+  const [showAddStudent, setShowAddStudent] = useState(false);
   const { addToast } = useNotifications();
 
   // Create Staff Form
@@ -109,18 +111,27 @@ export const SuperAdminUsersRoles = () => {
           </h1>
           <p className="text-xs text-slate-500">Fine-grained access matrix editor and administrative governance</p>
         </div>
-        <button
-          onClick={() => {
-            setShowCreateAdminModal(true);
-            setCreatedKey(null);
-            setNewAdminUsername('');
-            setNewAdminFullName('');
-          }}
-          className="flex items-center gap-1.5 bg-ncsc-sun hover:brightness-95 text-ncsc-ink font-semibold px-4 py-2 rounded-full text-xs transition-colors"
-        >
-          <Plus className="w-4 h-4" /> Create Administrator Account
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setShowAddStudent(true)}
+            className="flex items-center gap-1.5 bg-ncsc-ink text-white font-semibold px-4 py-2 rounded-full text-xs"
+          >
+            <GraduationCap className="w-4 h-4" /> Add student
+          </button>
+          <button
+            onClick={() => {
+              setShowCreateAdminModal(true);
+              setCreatedKey(null);
+              setNewAdminUsername('');
+              setNewAdminFullName('');
+            }}
+            className="flex items-center gap-1.5 bg-ncsc-sun hover:brightness-95 text-ncsc-ink font-semibold px-4 py-2 rounded-full text-xs transition-colors"
+          >
+            <Plus className="w-4 h-4" /> Create Administrator Account
+          </button>
+        </div>
       </div>
+      {showAddStudent && <AddStudentModal onClose={() => setShowAddStudent(false)} onCreated={() => {}} />}
 
       {/* Tabs */}
       <div className="flex bg-slate-100 p-1 rounded-2xl text-xs font-semibold max-w-md">

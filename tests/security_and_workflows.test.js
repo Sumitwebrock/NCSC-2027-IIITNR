@@ -209,8 +209,13 @@ describe('NCSC Digital Platform — Security, RBAC & Workflow Integration Tests'
 
     // Real Event Pass QR verification for Aarav Sharma (NCSC-CG-0142)
     const student = await prisma.student.findUnique({ where: { participantId: 'NCSC-CG-0142' } });
-    const reg = await prisma.eventRegistration.findFirst({ where: { studentId: student.id } });
-    expect(reg).not.toBeNull();
+    const found = await prisma.eventRegistration.findFirst({ where: { studentId: student.id } });
+    expect(found).not.toBeNull();
+    // Start from a not-yet-scanned pass so the test can run again without a reseed.
+    const reg = await prisma.eventRegistration.update({
+      where: { id: found.id },
+      data: { status: 'REGISTERED', attendedAt: null }
+    });
 
     const qrPayload = JSON.stringify({
       passType: 'EVENT_ENTRY',
