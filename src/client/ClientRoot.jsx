@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import App from './App';
-import WelcomeSplash from './components/common/WelcomeSplash';
 import './services/push'; // registers the install-prompt listener early
 
 /** Browser entry for the portals: registers the service worker, then renders the app. */
@@ -15,10 +14,5 @@ export default function ClientRoot() {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
     }
   }, []);
-  return (
-    <>
-      <App />
-      <WelcomeSplash />
-    </>
-  );
+  return <App />;
 }

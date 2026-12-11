@@ -20,7 +20,6 @@ export const RegDeskNewRegistration = () => {
   const [stateId, setStateId] = useState('');
   const [guardianName, setGuardianName] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
-  const [tshirtSize, setTshirtSize] = useState('M');
   const [hostelBlock, setHostelBlock] = useState('Mahanadi Boys Hostel');
   const [hostelRoom, setHostelRoom] = useState('Room 204');
   const [projectTitle, setProjectTitle] = useState('');
@@ -93,7 +92,6 @@ export const RegDeskNewRegistration = () => {
         stateId,
         guardianName,
         guardianPhone,
-        tshirtSize,
         hostelBlock,
         hostelRoom,
         projectTitle,

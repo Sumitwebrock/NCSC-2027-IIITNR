@@ -270,7 +270,6 @@ const studentRowSchema = z.object({
   stateCode: z.string().trim().min(2).max(4),
   guardianName: z.string().trim().max(100).optional(),
   guardianPhone: z.string().trim().min(6).max(20),
-  tshirtSize: z.string().trim().max(5).optional(),
   projectTitle: z.string().trim().min(2).max(300),
   projectCategory: z.string().trim().max(100).optional(),
   guideTeacher: z.string().trim().max(100).optional()
@@ -356,7 +355,6 @@ export async function importStudents(req, res) {
             stateId: state.id,
             guardianName: r.guardianName || 'Guardian',
             guardianPhone: r.guardianPhone,
-            tshirtSize: r.tshirtSize || 'M',
             registrationStatus: 'PRE_REGISTERED',
             idIssued: false
           }

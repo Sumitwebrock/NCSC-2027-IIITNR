@@ -147,10 +147,6 @@ export const RegDeskCheckin = () => {
                     {scannedStudent.hostelBlock || 'Mahanadi Hostel'} · {scannedStudent.hostelRoom || 'Room 101'}
                   </span>
                 </div>
-                <div className="p-3 bg-ncsc-paper rounded-full border border-black/[0.04]">
-                  <span className="text-slate-400 block text-[11px]">T-Shirt Size</span>
-                  <span className="font-semibold text-slate-800">{scannedStudent.tshirtSize}</span>
-                </div>
               </div>
 
               <div className="bg-ncsc-mint-soft border border-transparent rounded-xl p-3 text-emerald-900 text-xs flex items-center gap-2">

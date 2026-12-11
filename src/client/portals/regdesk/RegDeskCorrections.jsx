@@ -18,10 +18,10 @@ export const RegDeskCorrections = () => {
     {
       id: '1',
       participantId: 'NCSC-OD-0021',
-      field: 'tshirtSize',
-      from: 'M',
-      to: 'L',
-      reason: 'Participant request at check-in',
+      field: 'school',
+      from: 'Govt HSS Bhubneswar',
+      to: 'Govt HSS Bhubaneswar',
+      reason: 'Spelling corrected at check-in',
       status: 'DONE',
       time: '10:45 AM'
     },
@@ -130,7 +130,6 @@ export const RegDeskCorrections = () => {
               <option value="dateOfBirth">Date of Birth (Sensitive · Needs Admin Approval)</option>
               <option value="fullName">Full Name</option>
               <option value="school">School Affiliation</option>
-              <option value="tshirtSize">T-Shirt Size (Direct)</option>
             </select>
           </div>
 

@@ -289,18 +289,25 @@ export async function createEvent(req, res) {
       return res.status(400).json({ error: 'Title, resource person, and venue are required' });
     }
 
+    const eventDate = date || new Date().toISOString().slice(0, 10);
+    const eventStart = startTime || '11:00';
+    // Without an explicit close time, registration stays open until the event starts
+    // (times are entered in India time, IST = UTC+05:30).
+    let closes = registrationCloses ? new Date(registrationCloses) : new Date(`${eventDate}T${eventStart}:00+05:30`);
+    if (Number.isNaN(closes.getTime())) closes = new Date(`${eventDate}T23:59:00+05:30`);
+
     const event = await prisma.event.create({
       data: {
         title,
         type: type || 'WORKSHOP',
         description: description || '',
         resourcePerson,
-        date: date || '2026-11-14',
-        startTime: startTime || '11:00',
+        date: eventDate,
+        startTime: eventStart,
         endTime: endTime || '13:00',
         venue,
         seats: parseInt(String(seats || 40), 10),
-        registrationCloses: registrationCloses ? new Date(registrationCloses) : new Date('2026-11-14T09:00:00Z'),
+        registrationCloses: closes,
         openTo: openTo || 'ALL',
         allowWaitlist: allowWaitlist !== undefined ? !!allowWaitlist : true,
         notifyOnPublish: notifyOnPublish !== undefined ? !!notifyOnPublish : true,

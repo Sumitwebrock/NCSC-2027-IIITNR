@@ -18,7 +18,6 @@ export const MentorRegisterWizard = () => {
   const [studentClass, setStudentClass] = useState('Class 10');
   const [guardianName, setGuardianName] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
-  const [tshirtSize, setTshirtSize] = useState('M');
 
   // Step 2: Project details
   const [projectTitle, setProjectTitle] = useState('');
@@ -47,7 +46,6 @@ export const MentorRegisterWizard = () => {
         studentClass,
         guardianName,
         guardianPhone,
-        tshirtSize,
         projectTitle,
         projectCategory,
         guideTeacher,
@@ -150,20 +148,6 @@ export const MentorRegisterWizard = () => {
                     placeholder="e.g. Class 10"
                     required
                   />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">T-Shirt Size</label>
-                  <select
-                    value={tshirtSize}
-                    onChange={(e) => setTshirtSize(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm focus:ring-2 focus:ring-ncsc-ink/10 focus:outline-none bg-white focus:border-ncsc-ink"
-                  >
-                    <option value="S">S (36)</option>
-                    <option value="M">M (38)</option>
-                    <option value="L">L (40)</option>
-                    <option value="XL">XL (42)</option>
-                  </select>
                 </div>
               </div>
 
@@ -347,10 +331,6 @@ export const MentorRegisterWizard = () => {
                   <div>
                     <span className="text-slate-400">Phone:</span>{' '}
                     <strong className="text-slate-900">{guardianPhone}</strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-400">T-Shirt:</span>{' '}
-                    <strong className="text-slate-900">{tshirtSize}</strong>
                   </div>
                 </div>
 

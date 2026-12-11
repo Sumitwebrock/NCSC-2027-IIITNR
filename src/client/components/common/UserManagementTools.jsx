@@ -175,7 +175,6 @@ const TEMPLATES = {
       'stateCode',
       'guardianName',
       'guardianPhone',
-      'tshirtSize',
       'projectTitle',
       'projectCategory',
       'guideTeacher'
@@ -190,7 +189,6 @@ const TEMPLATES = {
         stateCode: 'CG',
         guardianName: 'R. Patel',
         guardianPhone: '9876500000',
-        tshirtSize: 'S',
         projectTitle: 'Low-cost water filter',
         projectCategory: 'Health & Nutrition',
         guideTeacher: 'S. Verma'

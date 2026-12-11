@@ -5,7 +5,7 @@ import { LoginScreen } from '../../components/auth/LoginScreen';
 export const StudentLogin = () => (
   <LoginScreen
     title={['Participant', 'Sign in']}
-    description="Your digital ID, QR pass, schedule, workshops and evaluation slot — all in one place."
+    description="Your digital ID, QR pass, schedule and workshops — all in one place."
     tone="sun"
     icon={<QrCode className="w-5 h-5" />}
     usernameLabel="Participant ID"

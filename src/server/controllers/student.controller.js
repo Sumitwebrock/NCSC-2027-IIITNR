@@ -68,13 +68,12 @@ export async function updateStudentProfile(req, res) {
       }
     }
 
-    const { guardianPhone, tshirtSize, accommodation } = req.body;
+    const { guardianPhone, accommodation } = req.body;
 
     const updated = await prisma.student.update({
       where: { id: student.id },
       data: {
         guardianPhone: guardianPhone !== undefined ? guardianPhone : student.guardianPhone,
-        tshirtSize: tshirtSize !== undefined ? tshirtSize : student.tshirtSize,
         accommodation: accommodation !== undefined ? accommodation : student.accommodation
       },
       include: {
@@ -88,7 +87,7 @@ export async function updateStudentProfile(req, res) {
       role: 'STUDENT',
       action: 'PROFILE_UPDATED',
       record: `Student: ${student.participantId}`,
-      details: { updatedFields: ['guardianPhone', 'tshirtSize'] },
+      details: { updatedFields: ['guardianPhone', 'accommodation'] },
       ipAddress: req.ip
     });
 

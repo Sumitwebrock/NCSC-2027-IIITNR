@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { useNotifications } from '../../context/NotificationContext';
-import { Lock, Save, ShieldAlert, Phone, Shirt } from 'lucide-react';
+import { Lock, Save, ShieldAlert, Phone } from 'lucide-react';
+import ProfileAvatar from '../../components/common/ProfileAvatar';
 
 export const StudentProfile = () => {
   const [student, setStudent] = useState(null);
@@ -11,7 +12,6 @@ export const StudentProfile = () => {
 
   // Editable fields
   const [guardianPhone, setGuardianPhone] = useState('');
-  const [tshirtSize, setTshirtSize] = useState('M');
   const [accommodation, setAccommodation] = useState('');
 
   useEffect(() => {
@@ -20,7 +20,6 @@ export const StudentProfile = () => {
         const data = await api.getStudentProfile();
         setStudent(data);
         setGuardianPhone(data.guardianPhone || '');
-        setTshirtSize(data.tshirtSize || 'M');
         setAccommodation(data.accommodation || '');
       } catch (err) {
         console.error(err);
@@ -37,7 +36,6 @@ export const StudentProfile = () => {
     try {
       const res = await api.updateStudentProfile({
         guardianPhone,
-        tshirtSize,
         accommodation
       });
       setStudent(res.student);
@@ -56,9 +54,7 @@ export const StudentProfile = () => {
     <div className="space-y-4">
       {/* Profile Header */}
       <div className="glass rounded-2xl p-5 border-slate-200/70 flex items-center gap-4">
-        <div className="w-16 h-16 rounded-full bg-ncsc-sun flex items-center justify-center font-semibold text-xl text-ncsc-ink shrink-0">
-          {student.fullName.charAt(0)}
-        </div>
+        <ProfileAvatar gender={student.gender} size={84} className="rounded-full shrink-0 shadow-md" />
         <div>
           <span className="font-mono text-xs font-semibold text-ncsc-teal">{student.participantId}</span>
           <h2 className="font-serif font-semibold text-lg text-slate-900 leading-tight">{student.fullName}</h2>
@@ -128,25 +124,6 @@ export const StudentProfile = () => {
             placeholder="+91 98765 43210"
             required
           />
-        </div>
-
-        <div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-              <Shirt className="w-3.5 h-3.5 text-slate-500" /> T-Shirt Size
-            </label>
-            <select
-              value={tshirtSize}
-              onChange={(e) => setTshirtSize(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm focus:ring-2 focus:ring-ncsc-ink/10 focus:outline-none bg-white focus:border-ncsc-ink"
-            >
-              <option value="S">S (36)</option>
-              <option value="M">M (38)</option>
-              <option value="L">L (40)</option>
-              <option value="XL">XL (42)</option>
-              <option value="XXL">XXL (44)</option>
-            </select>
-          </div>
         </div>
 
         <div>

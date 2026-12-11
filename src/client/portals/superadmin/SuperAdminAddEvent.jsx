@@ -11,7 +11,11 @@ export const SuperAdminAddEvent = () => {
   const [type, setType] = useState('WORKSHOP');
   const [resourcePerson, setResourcePerson] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState('2026-11-14');
+  // Default to today (local date), not a fixed day that may already be over.
+  const [date, setDate] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [startTime, setStartTime] = useState('11:00');
   const [endTime, setEndTime] = useState('13:00');
   const [venue, setVenue] = useState('Innovation Lab');

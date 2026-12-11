@@ -129,10 +129,6 @@ export const MentorStudentProfile = () => {
               <span className="font-semibold text-slate-900">{student.hostelRoom || 'At Desk'}</span>
             </div>
             <div>
-              <span className="text-slate-400 block">T-Shirt Size:</span>{' '}
-              <span className="font-semibold text-slate-900">{student.tshirtSize}</span>
-            </div>
-            <div>
               <span className="text-slate-400 block">Guardian Phone:</span>{' '}
               <span className="font-semibold text-slate-900">{student.guardianPhone}</span>
             </div>

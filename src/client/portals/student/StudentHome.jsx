@@ -3,7 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { QrCode, Calendar, Sparkles, MapPin, MessageSquare, ArrowUpRight, Pin, Award } from 'lucide-react';
+import AnimatedIcon from '../../components/common/AnimatedIcon';
+import LatestUpdate from './LatestUpdate';
+import { QrCode, Calendar, Sparkles, MapPin, MessageSquare, ArrowUpRight, Pin } from 'lucide-react';
 
 /** Colour rotation for stacked cards (sky → sun → olive → orchid). */
 const STACK = ['bg-ncsc-sky', 'bg-ncsc-sun', 'bg-ncsc-olive', 'bg-ncsc-orchid'];
@@ -12,16 +14,17 @@ const STACK = ['bg-ncsc-sky', 'bg-ncsc-sun', 'bg-ncsc-olive', 'bg-ncsc-orchid'];
 const PLACES = ['NCSC', 'IIIT NR'];
 
 const SHORTCUTS = [
-  { to: '/student/schedule', label: 'Schedule', icon: Calendar },
-  { to: '/student/workshops', label: 'Workshops', icon: Sparkles },
-  { to: '/student/venue', label: 'Venue', icon: MapPin },
-  { to: '/student/contacts', label: 'Contacts', icon: MessageSquare }
+  { to: '/student/schedule', label: 'Schedule', icon: Calendar, motion: 'tilt' },
+  { to: '/student/workshops', label: 'Workshops', icon: Sparkles, motion: 'twinkle' },
+  { to: '/student/venue', label: 'Venue', icon: MapPin, motion: 'drop' },
+  { to: '/student/contacts', label: 'Contacts', icon: MessageSquare, motion: 'wiggle' }
 ];
 
 export const StudentHome = () => {
   const { user } = useAuth();
   const [student, setStudent] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
+  const [liveNotices, setLiveNotices] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [day, setDay] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,8 +45,12 @@ export const StudentHome = () => {
           api.getSchedule().catch(() => [])
         ]);
         setStudent(profile);
-        setAnnouncements(ann.filter((a) => a.status === 'LIVE').slice(0, 3));
-        const list = sched.filter((s) => s.visibleTo === 'ALL' || s.visibleTo === 'STUDENT');
+        const live = ann.filter((a) => a.status === 'LIVE');
+        setLiveNotices(live);
+        setAnnouncements(live.slice(0, 3));
+        const list = sched.filter(
+          (s) => (s.visibleTo === 'ALL' || s.visibleTo === 'STUDENT') && !/evaluation/i.test(s.session)
+        );
         setSessions(list);
         if (list.length) setDay(list[0].day);
       } catch (err) {
@@ -70,7 +77,6 @@ export const StudentHome = () => {
     .join('')
     .toUpperCase();
   const checkedIn = !!student?.checkedInAt;
-  const panel = student?.project?.panel?.name?.split('·')[0]?.trim();
 
   return (
     <div className="space-y-3">
@@ -90,6 +96,9 @@ export const StudentHome = () => {
           </span>
         </h1>
       </div>
+
+      {/* Most relevant right now: live/next session, else newest notice */}
+      <LatestUpdate sessions={sessions} notices={liveNotices} />
 
       <PhoneAppCard />
 
@@ -117,10 +126,10 @@ export const StudentHome = () => {
         </div>
 
         <div className="mt-5 flex items-center justify-between">
-          {SHORTCUTS.map(({ to, label, icon: Icon }) => (
+          {SHORTCUTS.map(({ to, label, icon, motion }, i) => (
             <Link key={to} to={to} className="flex flex-col items-center gap-1.5 group" aria-label={label}>
               <span className="w-12 h-12 rounded-full bg-ncsc-paper border border-black/5 flex items-center justify-center text-ncsc-ink group-hover:bg-ncsc-sun group-hover:text-ncsc-ink transition-colors">
-                <Icon className="w-[18px] h-[18px]" />
+                <AnimatedIcon icon={icon} motion={motion} delay={250 + i * 110} className="w-[18px] h-[18px]" />
               </span>
               <span className="text-[11px] text-slate-500">{label}</span>
             </Link>
@@ -149,24 +158,6 @@ export const StudentHome = () => {
             <ArrowUpRight className="w-5 h-5" />
           </span>
         </div>
-      </Link>
-
-      {/* Evaluation slot */}
-      <Link to="/student/evaluation" className="flex items-center justify-between card-soft lift p-4 pr-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-12 h-12 rounded-full bg-ncsc-mint-soft flex items-center justify-center shrink-0">
-            <Award className="w-5 h-5 text-emerald-800" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[13px] text-slate-500">My evaluation</p>
-            <p className="font-medium text-ncsc-ink truncate">
-              {panel ? `${panel} · ${student?.project?.slotTime || 'slot soon'}` : 'Panel to be announced'}
-            </p>
-          </div>
-        </div>
-        <span className="btn-circle w-11 h-11 shrink-0">
-          <ArrowUpRight className="w-[18px] h-[18px]" />
-        </span>
       </Link>
 
       {/* Schedule: day chips + stacked colour cards */}

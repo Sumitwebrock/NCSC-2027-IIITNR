@@ -1,15 +1,16 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import AnimatedIcon from '../common/AnimatedIcon';
 import { api } from '../../services/api';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Home, Calendar, LifeBuoy, User, QrCode, LogOut, ArrowLeft, Bell } from 'lucide-react';
 
 const NAV = [
-  { label: 'Home', path: '/student/home', icon: Home },
-  { label: 'Events', path: '/student/workshops', icon: Calendar },
-  { label: 'Notices', path: '/student/announcements', icon: Bell },
-  { label: 'Help', path: '/student/help', icon: LifeBuoy },
-  { label: 'Profile', path: '/student/profile', icon: User }
+  { label: 'Home', path: '/student/home', icon: Home, motion: 'hop' },
+  { label: 'Events', path: '/student/workshops', icon: Calendar, motion: 'tilt' },
+  { label: 'Notices', path: '/student/announcements', icon: Bell, motion: 'ring' },
+  { label: 'Help', path: '/student/help', icon: LifeBuoy, motion: 'spin' },
+  { label: 'Profile', path: '/student/profile', icon: User, motion: 'nod' }
 ];
 
 export const StudentLayout = ({ children }) => {
@@ -131,7 +132,7 @@ const GlassTabBar = ({ pathname }) => {
             style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
           />
         )}
-        {NAV.map(({ label, path, icon: Icon }, i) => {
+        {NAV.map(({ label, path, icon, motion }, i) => {
           const active = i === activeIndex;
           return (
             <Link
@@ -143,7 +144,20 @@ const GlassTabBar = ({ pathname }) => {
               className={`relative z-10 h-12 rounded-full flex items-center justify-center gap-2 transition-colors ${active ? 'flex-[2.2] text-white' : 'flex-1 text-slate-600 hover:text-ncsc-ink'}`}
             >
               <span className="relative">
-                <Icon className={`w-5 h-5 transition-transform duration-300 ${active ? 'scale-105' : ''}`} />
+                {path === '/student/announcements' && unread > 0 && !active ? (
+                  <span className="inline-flex ic-ring-loop">
+                    <Bell className="w-5 h-5" />
+                  </span>
+                ) : (
+                  <AnimatedIcon
+                    icon={icon}
+                    motion={motion}
+                    replay={active ? 'on' : 'off'}
+                    playOnMount={active}
+                    delay={150}
+                    className={`w-5 h-5 transition-transform duration-300 ${active ? 'scale-105' : ''}`}
+                  />
+                )}
                 {path === '/student/announcements' && unread > 0 && !active && (
                   <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold flex items-center justify-center ring-2 ring-white animate-[pop_.35s_ease]">
                     {unread > 9 ? '9+' : unread}

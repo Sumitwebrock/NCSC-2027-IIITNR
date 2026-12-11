@@ -83,7 +83,7 @@ export const UnifiedLogin = () => {
             </div>
             <div className="flex items-end justify-between gap-4">
               <p className="text-[14px] text-ncsc-ink/75 max-w-[18rem] leading-snug">
-                Digital ID, QR pass, schedule, workshops and your evaluation slot.
+                Digital ID, QR pass, schedule and workshops.
               </p>
               <span className="btn-circle-ink w-14 h-14 shrink-0">
                 <ArrowUpRight className="w-5 h-5" />

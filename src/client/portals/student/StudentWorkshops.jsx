@@ -135,7 +135,10 @@ export const StudentWorkshops = () => {
                     to={`/student/workshops/${ev.id}`}
                     className="w-full flex items-center justify-center gap-1.5 bg-ncsc-sun hover:brightness-95 text-ncsc-ink font-semibold py-2 rounded-xl text-xs transition-colors"
                   >
-                    View Details & Register <ChevronRight className="w-4 h-4" />
+                    {new Date() > new Date(ev.registrationCloses)
+                      ? 'View Details · Registration closed'
+                      : 'View Details & Register'}{' '}
+                    <ChevronRight className="w-4 h-4" />
                   </Link>
                 )}
               </div>

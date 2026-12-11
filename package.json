@@ -9,6 +9,7 @@
     "dev": "concurrently -k -n \"DB,APP\" -c \"magenta,green\" \"npm run db:local\" \"npm run app:dev\"",
     "app:dev": "node scripts/wait-for-port.mjs 54329 120 && PORT=5173 node server.js",
     "build": "prisma generate && next build",
+    "vercel-build": "prisma generate && if [ -n \"$DATABASE_URL\" ]; then prisma migrate deploy; fi && next build",
     "start": "NODE_ENV=production node server.js",
     "test": "vitest run --dir tests",
     "format": "prettier --write \"{app,src,prisma,scripts,tests}/**/*.{js,jsx,mjs}\" server.js next.config.js",

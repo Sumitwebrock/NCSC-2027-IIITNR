@@ -115,13 +115,19 @@ export const StudentWorkshopDetail = () => {
           </div>
         </div>
 
-        <button
-          onClick={handleRegister}
-          disabled={registering}
-          className="w-full bg-ncsc-sun hover:brightness-95 text-ncsc-ink font-semibold py-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
-        >
-          {registering ? 'Processing...' : event.isFull ? 'Join Workshop Waitlist' : 'Register for Workshop'}
-        </button>
+        {new Date() > new Date(event.registrationCloses) ? (
+          <div className="w-full bg-slate-100 text-slate-500 font-semibold py-3 rounded-xl text-xs text-center">
+            Registration closed on {new Date(event.registrationCloses).toLocaleString('en-IN')}
+          </div>
+        ) : (
+          <button
+            onClick={handleRegister}
+            disabled={registering}
+            className="w-full bg-ncsc-sun hover:brightness-95 text-ncsc-ink font-semibold py-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
+          >
+            {registering ? 'Processing...' : event.isFull ? 'Join Workshop Waitlist' : 'Register for Workshop'}
+          </button>
+        )}
       </div>
     </div>
   );

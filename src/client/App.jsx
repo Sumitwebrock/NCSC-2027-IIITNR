@@ -33,9 +33,6 @@ const StudentGuidelines = lazy(() =>
 const StudentContacts = lazy(() =>
   import('./portals/student/StudentContacts').then((m) => ({ default: m.StudentContacts }))
 );
-const StudentEvaluation = lazy(() =>
-  import('./portals/student/StudentEvaluation').then((m) => ({ default: m.StudentEvaluation }))
-);
 const StudentWorkshops = lazy(() =>
   import('./portals/student/StudentWorkshops').then((m) => ({ default: m.StudentWorkshops }))
 );
@@ -322,14 +319,6 @@ export function App() {
                   element={
                     <ProtectedRoute allowedRoles={['STUDENT']} layout="student">
                       <StudentContacts />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/student/evaluation"
-                  element={
-                    <ProtectedRoute allowedRoles={['STUDENT']} layout="student">
-                      <StudentEvaluation />
                     </ProtectedRoute>
                   }
                 />

@@ -726,18 +726,27 @@ async function main() {
   }
 
   // 8. Seed 5 Events Matching PPT (Slides 16 & 64)
+  // Dates are relative to today (India time) so demo registrations are always open:
+  // day A = 3 days from now, day B = 4 days from now. Registration closes 1 hour before start.
+  const istDay = (offset) => {
+    const d = new Date(Date.now() + 5.5 * 3600e3 + offset * 864e5);
+    return d.toISOString().slice(0, 10);
+  };
+  const dayA = istDay(3);
+  const dayB = istDay(4);
+  const closesAt = (date, time) => new Date(new Date(`${date}T${time}:00+05:30`).getTime() - 3600e3);
   const eventsData = [
     {
       title: 'Hands-on robotics workshop',
       type: 'WORKSHOP',
       description: 'Build autonomous obstacle-avoiding robots using microcontrollers and ultrasonic sensors.',
       resourcePerson: 'Dr. R. Singh, IIIT Naya Raipur',
-      date: '2026-11-13',
+      date: dayA,
       startTime: '10:00',
       endTime: '12:00',
       venue: 'Lab Block, Room 204',
       seats: 60,
-      registrationCloses: new Date('2026-11-13T09:00:00Z'),
+      registrationCloses: closesAt(dayA, '10:00'),
       status: 'PUBLISHED'
     },
     {
@@ -745,12 +754,12 @@ async function main() {
       type: 'WORKSHOP',
       description: 'Fun experimental physics and chemistry demonstrations using household items.',
       resourcePerson: 'Prof. M. Kulkarni',
-      date: '2026-11-13',
+      date: dayA,
       startTime: '14:00',
       endTime: '16:00',
       venue: 'Hall C',
       seats: 2,
-      registrationCloses: new Date('2026-11-13T12:00:00Z'),
+      registrationCloses: closesAt(dayA, '14:00'),
       status: 'PUBLISHED'
     },
     {
@@ -758,12 +767,12 @@ async function main() {
       type: 'TALK',
       description: 'Interactive Q&A keynote on space science, deep tech and youth research careers.',
       resourcePerson: 'Dr. K. Sivan (ISRO Scientist)',
-      date: '2026-11-14',
+      date: dayB,
       startTime: '09:30',
       endTime: '10:30',
       venue: 'Main Auditorium',
       seats: 400,
-      registrationCloses: new Date('2026-11-14T08:00:00Z'),
+      registrationCloses: closesAt(dayB, '09:30'),
       status: 'PUBLISHED'
     },
     {
@@ -771,12 +780,12 @@ async function main() {
       type: 'WORKSHOP',
       description: 'Learn how drones fly and build a simple frame in teams. Materials are provided at the venue.',
       resourcePerson: 'Dr. A. Verma, IIIT Naya Raipur',
-      date: '2026-11-14',
+      date: dayB,
       startTime: '11:00',
       endTime: '13:00',
       venue: 'Innovation Lab',
       seats: 40,
-      registrationCloses: new Date('2026-11-14T09:00:00Z'),
+      registrationCloses: closesAt(dayB, '11:00'),
       status: 'PUBLISHED'
     },
     {
@@ -784,12 +793,12 @@ async function main() {
       type: 'VISIT',
       description: 'Guided tour of IoT, VLSI, and Robotics research labs at IIIT Naya Raipur.',
       resourcePerson: 'Lab Coordinators',
-      date: '2026-11-14',
+      date: dayB,
       startTime: '15:00',
       endTime: '16:30',
       venue: 'Central Labs',
       seats: 50,
-      registrationCloses: new Date('2026-11-14T13:00:00Z'),
+      registrationCloses: closesAt(dayB, '15:00'),
       status: 'DRAFT'
     }
   ];

@@ -99,7 +99,6 @@ export async function preRegisterStudent(req, res) {
       studentClass,
       guardianName,
       guardianPhone,
-      tshirtSize,
       projectTitle,
       projectCategory,
       guideTeacher,
@@ -139,7 +138,6 @@ export async function preRegisterStudent(req, res) {
           stateId: state.id,
           guardianName: guardianName || 'Guardian',
           guardianPhone,
-          tshirtSize: tshirtSize || 'M',
           registrationStatus: 'PRE_REGISTERED',
           idIssued: false
         }

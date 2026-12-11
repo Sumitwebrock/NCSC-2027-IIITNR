@@ -87,7 +87,7 @@ export const SuperAdminRegSettings = () => {
                 Allow Direct Corrections at Registration Desks
               </span>
               <span className="text-[11px] text-slate-500">
-                Allows operators to fix typos in spelling, t-shirt sizes, and meals.
+                Allows operators to fix spelling typos in names and schools.
               </span>
             </div>
             <input

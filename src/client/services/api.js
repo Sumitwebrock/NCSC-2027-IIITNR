@@ -76,7 +76,6 @@ export const api = {
   getStudentProfile: () => apiRequest('/students/me'),
   updateStudentProfile: (data) => apiRequest('/students/me/profile', { method: 'PATCH', body: JSON.stringify(data) }),
   getStudentIdCard: () => apiRequest('/students/me/id-card'),
-  getStudentEvaluationStatus: () => apiRequest('/students/me/evaluation'),
 
   // Evaluation (Judge)
   getAssignedProjects: (params) => {
